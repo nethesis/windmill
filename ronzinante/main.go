@@ -69,6 +69,8 @@ func main() {
 		logs.PUT("/:log_id", methods.UpdateLog)
 	}
 
+	router.GET("/api/report", methods.GetReport)
+
 	router.Run()
 
 }

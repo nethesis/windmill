@@ -45,10 +45,12 @@ func UpdateHistory(c *gin.Context) {
 	trusted_ip := c.PostForm("trusted_ip")
 	trusted_port := c.PostForm("trusted_port")
 
+	// a server has one history row for each tunnel: update only the latest
+	// one and only once, older tunnels must never be changed
 	db := database.Instance()
-	db.Where("server_id = ?", serverId).First(&history)
+	db.Where("server_id = ?", serverId).Order("id desc").First(&history)
 
-	if history.Id == 0 {
+	if history.Id == 0 || history.TimeDuration != "" {
 		c.JSON(http.StatusNotFound, gin.H{"message": "No history found!"})
 		return
 	}

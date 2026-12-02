@@ -27,6 +27,7 @@ import (
 	_ "github.com/jinzhu/gorm/dialects/mysql"
 
 	"github.com/nethesis/windmill/ronzinante/configuration"
+	"github.com/nethesis/windmill/ronzinante/models"
 )
 
 var db *gorm.DB
@@ -44,5 +45,11 @@ func Init() *gorm.DB {
 	if err != nil {
 		panic(err.Error())
 	}
+
+	// used by the report to find tunnels without connections
+	if !db.Dialect().HasIndex("logs", "session_id") {
+		db.Model(&models.Log{}).AddIndex("session_id", "session_id")
+	}
+
 	return db
 }

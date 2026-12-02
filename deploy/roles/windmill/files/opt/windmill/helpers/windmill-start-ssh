@@ -1,17 +1,31 @@
 #!/bin/bash
 
-logger -t "windmill" "SSH_START_SESSION: vpn_ip=$1 port=$2"
+vpn_ip=$1
+port=$2
+operator=$(whoami)
 
 # create session log
-log_id=$(curl -s -X POST \
+log_id=$(curl -sf -X POST \
 -F "session_id=$3" \
--F "operator_id=$(whoami)" \
-"http://localhost:8080/api/logs/" | grep -P '\d+' -o)
+-F "operator_id=$operator" \
+"http://localhost:8080/api/logs/" | grep -oP '"id":\K\d+')
 
-ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -p $2 root@$1
+# every connection must be recorded
+if [ -z "$log_id" ]; then
+    echo "Error: can't record the connection, aborting" >&2
+    exit 1
+fi
 
-# after ssh close, update info on logs
-curl -s -X PUT \
-"http://localhost:8080/api/logs/$log_id" >/dev/null
+logger -t "windmill" "SSH_START_SESSION: operator=$operator vpn_ip=$vpn_ip port=$port log_id=$log_id"
+
+# after ssh close, update info on logs: also if the terminal hangs up
+close_log() {
+    curl -s -m 10 -X PUT "http://localhost:8080/api/logs/$log_id" >/dev/null
+    logger -t "windmill" "SSH_END_SESSION: operator=$operator vpn_ip=$vpn_ip port=$port log_id=$log_id"
+}
+trap close_log EXIT
+trap 'exit 1' HUP INT TERM
+
+ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -p $port root@$vpn_ip
 
 exit 0

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-logger -t "windmill" "SSH_STOP_SESSION: vpn_ip=$1 port=$2"
+logger -t "windmill" "SSH_STOP_SESSION: operator=$(whoami) vpn_ip=$1 port=$2"
 
 ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -p $2 root@$1 "/usr/bin/don stop"
 

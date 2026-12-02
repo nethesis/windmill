@@ -20,6 +20,25 @@ Characters:
 - **Ronzinante**: the server which does the dirty job on WindMill
     - [docs](https://github.com/nethesis/windmill/tree/master/ronzinante)
 
+## Connection report
+
+Every operator connection made with `sancho session ssh` is recorded with operator, unit, start and end time.
+Get the report on WindMill, without Session IDs, by operator or by system (Server ID):
+
+```
+curl 'http://localhost:8080/api/report?operator=mario&from=2026-12-01&to=2026-12-31&format=csv'
+curl 'http://localhost:8080/api/report?unit=NETH-1A2B-3C4D-5E6F&format=csv'
+```
+
+Tunnels opened without any connection are listed with an empty operator.
+See [ronzinante docs](https://github.com/nethesis/windmill/tree/master/ronzinante) for all filters.
+
+The same events are logged to syslog with `windmill` tag, read them with `journalctl -t windmill`:
+
+- `OPEN`, `CLOSE`: a unit opened or closed its tunnel
+- `SSH_START_SESSION`, `SSH_END_SESSION`: an operator connected or disconnected, with `operator` and `log_id` (the report `id`)
+- `SSH_STOP_SESSION`: an operator closed the tunnel with `sancho session close`
+
 ## Keyholder
 
 The keyholder-proxy needs python 3. If the service fails with the following error:

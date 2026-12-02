@@ -29,6 +29,7 @@ import (
 	"github.com/nethesis/windmill/ronzinante/configuration"
 	"github.com/nethesis/windmill/ronzinante/database"
 	"github.com/nethesis/windmill/ronzinante/models"
+	"github.com/nethesis/windmill/ronzinante/utils"
 )
 
 func StartSessionCleaner() {
@@ -51,7 +52,7 @@ func cleanExpiredSessions() {
 	db.Find(&sessions)
 
 	for _, session := range sessions {
-		started, err := parseStartedTime(session.Started)
+		started, err := utils.ParseTime(session.Started)
 		if err != nil {
 			fmt.Printf("[session-cleaner] error parsing started time for session %s: %v\n", session.ServerId, err)
 			continue
@@ -80,15 +81,7 @@ func cleanExpiredSessions() {
 
 		// orphan session: client not found on any socket, cleanup directly
 		fmt.Printf("[session-cleaner] session %s is orphan, cleaning up directly\n", session.ServerId)
-		var history models.History
-		db.Where("session_id = ?", session.SessionId).First(&history)
-		if history.Id == 0 {
-			history.SessionId = session.SessionId
-			history.ServerId = session.ServerId
-			history.Started = time.Now().String()
-			db.Save(&history)
-		}
-		db.Delete(&session)
+		utils.ArchiveSession(db, &session)
 	}
 }
 
@@ -122,13 +115,4 @@ func killVPNClient(socketPath string, serverID string) bool {
 
 	response := string(buf[:n])
 	return strings.Contains(response, "SUCCESS")
-}
-
-func parseStartedTime(started string) (time.Time, error) {
-	// time.Now().String() produces: "2006-01-02 15:04:05.999999999 -0700 MST m=+0.000000001"
-	// strip the monotonic clock suffix if present
-	if idx := strings.Index(started, " m="); idx != -1 {
-		started = started[:idx]
-	}
-	return time.Parse("2006-01-02 15:04:05.999999999 -0700 MST", started)
 }
