@@ -1,6 +1,6 @@
 module github.com/nethesis/windmill/sancho
 
-go 1.24.10
+go 1.26.0
 
 require (
 	github.com/briandowns/spinner v1.23.2
