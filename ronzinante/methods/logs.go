@@ -74,8 +74,11 @@ func UpdateLog(c *gin.Context) {
 		return
 	}
 
-	log.SessionDisconnected = time.Now().String()
-	db.Save(&log)
+	// do not overwrite the time set when the tunnel has been closed
+	if log.SessionDisconnected == "" {
+		log.SessionDisconnected = time.Now().String()
+		db.Save(&log)
+	}
 
 
 	c.JSON(http.StatusOK, gin.H{"message": "Log updated successfully!"})

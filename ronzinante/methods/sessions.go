@@ -32,6 +32,7 @@ import (
 
 	"github.com/nethesis/windmill/ronzinante/database"
 	"github.com/nethesis/windmill/ronzinante/models"
+	"github.com/nethesis/windmill/ronzinante/utils"
 )
 
 func CreateSession(c *gin.Context) {
@@ -132,7 +133,6 @@ func GetSession(c *gin.Context) {
 
 func DeleteSession(c *gin.Context) {
 	var session models.Session
-	var history models.History
 	serverId := c.Param("server_id")
 
 	db := database.Instance()
@@ -143,16 +143,8 @@ func DeleteSession(c *gin.Context) {
 		return
 	}
 
-	// add to history this session if not already present
-	db.Where("session_id = ?", session.SessionId).First(&history)
-	if history.Id == 0 {
-		history.SessionId = session.SessionId
-		history.ServerId = session.ServerId
-		history.Started = time.Now().String()
-		db.Save(&history)
-	}
-
-	db.Delete(&session)
+	// add this session to history and close pending operator connections
+	utils.ArchiveSession(db, &session)
 
 	c.JSON(http.StatusOK, gin.H{"message": "Session deleted successfully!"})
 }

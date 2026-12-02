@@ -5,5 +5,6 @@ CREATE TABLE IF NOT EXISTS `logs` (
   `session_created` varchar(64) NOT NULL,
   `session_connected` varchar(64) NOT NULL,
   `session_disconnected` varchar(64) NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `session_id` (`session_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8
