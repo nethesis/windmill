@@ -3,6 +3,8 @@
 vpn_ip=$1
 port=$2
 operator=$(whoami)
+# server id of the unit, only for logging
+unit=$(curl -sf -m 10 "http://localhost:8080/api/sessions/$3" | grep -oP '"server":"\K[^"]+')
 
 # create session log
 log_id=$(curl -sf -X POST \
@@ -16,12 +18,12 @@ if [ -z "$log_id" ]; then
     exit 1
 fi
 
-logger -t "windmill" "SSH_START_SESSION: operator=$operator vpn_ip=$vpn_ip port=$port log_id=$log_id"
+logger -t "windmill" "SSH_START_SESSION: operator=$operator unit=$unit vpn_ip=$vpn_ip port=$port log_id=$log_id"
 
 # after ssh close, update info on logs: also if the terminal hangs up
 close_log() {
     curl -s -m 10 -X PUT "http://localhost:8080/api/logs/$log_id" >/dev/null
-    logger -t "windmill" "SSH_END_SESSION: operator=$operator vpn_ip=$vpn_ip port=$port log_id=$log_id"
+    logger -t "windmill" "SSH_END_SESSION: operator=$operator unit=$unit vpn_ip=$vpn_ip port=$port log_id=$log_id"
 }
 trap close_log EXIT
 trap 'exit 1' HUP INT TERM

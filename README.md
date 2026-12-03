@@ -36,7 +36,7 @@ See [ronzinante docs](https://github.com/nethesis/windmill/tree/master/ronzinant
 The same events are logged to syslog with `windmill` tag, read them with `journalctl -t windmill`:
 
 - `OPEN`, `CLOSE`: a unit opened or closed its tunnel
-- `SSH_START_SESSION`, `SSH_END_SESSION`: an operator connected or disconnected, with `operator` and `log_id` (the report `id`)
+- `SSH_START_SESSION`, `SSH_END_SESSION`: an operator connected or disconnected, with `operator`, `unit` (Server ID) and `log_id` (the report `id`)
 - `SSH_STOP_SESSION`: an operator closed the tunnel with `sancho session close`
 
 ## Keyholder
